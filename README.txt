@@ -1,8 +1,18 @@
-Aplikasi ini merupakan aplikasi untuk enkripsi pesan. untuk menggunakannya, ikuti Langkah berikut:
+Aplikasi ini adalah aplikasi untuk mengenkripsi dan mendekripsi file apa saja (txt, docx, pptx, xlsx, pdf, gambar, dll.) dengan password, menggunakan Hill Cipher.
 
-1. Siapkan file yang berisi pesan yang akan dienkripsi. untuk saat ini, hanya file txt yang dapat digunakan. jadi, buat file txt baru, kemudian tuliskan pesan anda ke dalam file tersebut. misalkan nama file nya adalah contoh-teks.txt
-2. jalankan program window.py. program ini akan membuka window apikasi.
-3. Pada ruas kiri aplikasi, terdapat symbol upload. klik simbol tersebut, kemudian pilih file txt tadi yang ingin anda upload, misalnya file contoh-teks.txt
-4. tuliskan password pada ruas kanan aplikasi. pastikan password hanya terdiri dari huruf, tanpa spasi, angka ataupun karakter lain.
-5. klik tombol encrypt
-6. jika proses enkripsi berhasil, akan muncul status `OK - file anda dienkripsi dengan aman`. untuk melihat hasilnya, buka lagi folder dimana file window.py berada. file hasil enkripsi anda akan memiliki nama file dengan akhiran `- encrypted`. jika file teks asli anda Bernama contoh-teks.txt, maka file hasil enkripsi anda akan Bernama `contoh-teks - encrypted.txt`.
+Cara menggunakan:
+1. Install library: pip install -r requirements.txt
+2. Jalankan aplikasi: python main.py
+3. Pilih mode Encrypt atau Decrypt.
+4. Seret (drag & drop) file ke kotak di aplikasi, atau klik kotak tersebut untuk memilih file.
+5. Tuliskan password. Saat enkripsi, ketik password dua kali untuk konfirmasi. Password boleh berisi huruf, angka, spasi, maupun simbol.
+6. Klik tombol "Encrypt file" atau "Decrypt file".
+7. Hasilnya disimpan di folder yang sama dengan file asli:
+   - Enkripsi: laporan.docx  ->  "laporan - encrypted.docx"
+   - Dekripsi: "laporan - encrypted.docx"  ->  "laporan - decrypted.docx"
+   Klik "Show in folder" untuk membuka lokasinya.
+
+File Word/PowerPoint/Excel/teks yang dienkripsi tetap berbentuk file yang sama dan bisa dibuka seperti biasa. Tata letak, font, warna, tabel, gambar, angka, dan tanda baca tidak berubah, hanya huruf-hurufnya yang diacak. Contoh: "Rencana Proyek 2027" menjadi "Libsgju Wyjdvt 2027".
+File lain (PDF, gambar, dll.) dienkripsi utuh menjadi file teks "<nama.ext> - encrypted.txt".
+Jangan mengedit lalu menyimpan ulang dokumen terenkripsi sebelum didekripsi, karena teksnya bisa gagal dikembalikan.
+Untuk file Office dan file utuh, aplikasi menampilkan pesan error jika password salah.

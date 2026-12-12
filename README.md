@@ -1,75 +1,72 @@
-# Encryption App
+# Encryption App (Hill Cipher)
 
-## Introduction
+A modern desktop app (Python + [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter)) that encrypts documents with a password **while keeping their look**. An encrypted Word file is still a Word file that opens normally, with the same layout, fonts, colours, tables and pictures. Only the words are scrambled:
 
-A desktop GUI application built with Python and Tkinter to encrypt text messages from `.txt` files.
-It is designed for simple, local use. Select a text file, enter a password, and generate an encrypted output file in the same directory.
+| Original | Encrypted |
+|---|---|
+| `Laporan Penjualan Kuartal III` | `Vivwaih Jiuciqxfb Otsrsxc FNH` |
+| `Target: 10.000 pengguna` | `Jghmsh: 10.000 ktghnzwo` |
 
 ## Features
 
-- Desktop interface (Tkinter) with file upload button and password input.
-- Encrypts message content from `.txt` files.
-- Supports multi-line text files.
-- Preserves non-alphabetic characters during one encryption stage.
-- Outputs encrypted result to a new file with the ` - encrypted.txt` suffix.
-- Shows encryption status in the app window.
+- **Keeps the file's look**: `.docx`, `.pptx`, `.xlsx` (plus macro/template variants), `.txt`, `.md`, `.csv`, `.tsv`, `.log`. Upper/lower case, spaces, punctuation, numbers, formulas, images and formatting are untouched. Only the letters A–Z change.
+- **Decrypt** gives back the original text exactly.
+- **Other files** (PDF, images, old `.doc`/`.ppt`, …) can't be scrambled in place. They are encrypted as a whole into `<name.ext> - encrypted.txt`, which decrypts back to the exact original file.
+- Modern UI with light and dark themes, drag and drop, and a password confirmation field.
+- Picks Encrypt or Decrypt for you, based on the file you choose.
+- Never overwrites a file: `report.docx` becomes `report - encrypted.docx`, then `report - decrypted.docx`.
 
-## Requirements
+## How it works
 
-- Python 3.8 or newer (recommended)
-- `numpy`
+This is the original app's algorithm, made reversible and length-preserving:
+
+1. **Hill cipher**: the letters of each piece of text are taken in pairs `(x, y)` and replaced by `K · (x, y) mod 26`, with `K = [[5, 3], [3, 2]]`. If a text has an odd number of letters, the last letter only gets step 2, so the text length never changes.
+2. **Password shift**: each letter is shifted by the matching password character (Vigenère style). The position carries on through the whole document, so the same word looks different each time it appears.
+
+Decryption subtracts the shift, then multiplies by `K⁻¹ mod 26 = [[2, 23], [23, 5]]`. Upper/lower case is kept at every position.
+
+For Office files, the app edits only the text elements inside the document's XML (`<w:t>`, `<a:t>`, `<t>`). Styles, field codes, links, numbers and media are copied unchanged. The file's hidden ZIP comment stores a marker and a password check, so the app can tell you when the password is wrong. Plain-text files have no room for such a marker, so decrypting one with the wrong password just gives different gibberish.
+
+> ⚠️ **Don't edit and re-save an encrypted document** before decrypting it. Word or PowerPoint may split or merge the text pieces, and then the text can't be decrypted correctly.
+>
+> ⚠️ The Hill cipher is a classical cipher. It is great for learning and casual privacy, but for highly sensitive data use modern encryption such as AES. Only the letters A–Z are encrypted. Numbers and accented letters (é, ü) stay readable.
 
 ## Installation
 
-1. Open your terminal.
-2. Clone the repository:
-
 ```bash
 git clone https://github.com/fikrinotes/Encryption-App.git
-```
-
-3. Move into the project directory:
-
-```bash
-cd encryption-app
-```
-
-4. Install dependencies:
-
-```bash
+cd Encryption-App
 pip install -r requirements.txt
 ```
 
-## How To Use
+Requires Python 3.8+.
 
-1. Prepare a `.txt` file that contains the message you want to encrypt.
-	Example: `example-text.txt`
-2. Run the application:
+## Usage
 
 ```bash
 python main.py
 ```
 
-3. In the app window, click the upload icon/button on the left panel.
-4. Select your `.txt` file.
-5. Enter a password in the right panel.
-	Use letters only (no spaces, numbers, or symbols).
-6. Click **Encrypt**.
-7. If successful, the app shows an `OK` status message.
-8. Check the same directory as your source file for the output file.
-	The output filename format is:
+1. Choose **Encrypt** or **Decrypt**.
+2. Drop a file onto the box, or click it to browse.
+3. Enter the password. When encrypting, type it twice to confirm it.
+4. Click **Encrypt file** or **Decrypt file**.
+5. The result is saved next to the original file. Click **Show in folder** to open its location.
 
-```text
-<original-file-path>/encrypted.txt
+| Input | Output |
+|---|---|
+| `report.docx` | `report - encrypted.docx` |
+| `report - encrypted.docx` | `report - decrypted.docx` |
+| `photo.pdf` | `photo.pdf - encrypted.txt` (whole-file mode) |
+
+## Tests
+
+```bash
+python -m unittest discover tests
 ```
 
-For example, if your file is `D:/file/example-text.txt`, the encrypted output will be:
+The Word/PowerPoint/Excel tests also need `pip install python-docx python-pptx openpyxl`. Without them, those tests are skipped.
 
-```text
-D:/file/example-text-encrypted.txt
-```
+## Note
 
-## Notes
-
-- This project currently supports text files (`.txt`) only.
-- The app writes the encrypted result as a new file and does not overwrite your original input file.
+Files encrypted by the old version (letters only) cannot be decrypted. That version removed spaces and capital letters, so the original text could not be recovered.
